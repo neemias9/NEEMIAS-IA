@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <meta name="theme-color" content="#0a0a0f">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <title>NEEMIAS-IA • Assistente Profissional</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/11.1.1/marked.min.js"></script>
+    
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loading-content">
+            <div class="loading-logo">
+                <i class="fas fa-crown"></i>
+                <span>NEEMIAS-IA</span>
+            </div>
+            <div class="loading-spinner"></div>
+            <p class="loading-text">Iniciando sua experiência...</p>
+        </div>
+    </div>
+
+    <!-- Overlay mobile -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+    
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <i class="fas fa-crown"></i>
+                    <span>NEEMIAS-IA</span>
+                </div>
+                <button class="sidebar-close" id="sidebarClose">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <button class="new-chat-btn" id="newChatBtn">
+                <i class="fas fa-plus"></i>
+                <span>Nova Conversa</span>
+            </button>
+            
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" id="searchChats" placeholder="Buscar conversas...">
+            </div>
+            
+            <div class="chat-filters">
+                <button class="filter-btn active" data-filter="all">
+                    <i class="fas fa-comments"></i> Todas
+                </button>
+                <button class="filter-btn" data-filter="pinned">
+                    <i class="fas fa-thumbtack"></i> Fixadas
+                </button>
+            </div>
+            
+            <div class="bulk-actions" id="bulkActions" style="display: none;">
+                <button class="bulk-btn" id="selectAllBtn">
+                    <i class="fas fa-check-double"></i>
+                </button>
+                <button class="bulk-btn danger" id="deleteSelectedBtn">
+                    <i class="fas fa-trash"></i>
+                </button>
+                <button class="bulk-btn" id="cancelBulkBtn">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="chat-history" id="chatHistory"></div>
+            
+            <div class="sidebar-footer">
+                <div class="model-selector">
+                    <label><i class="fas fa-robot"></i> Modelo</label>
+                    <select id="modelSelect">
+                        <option value="gemini-1.5-pro">Gemini 1.5 Pro</option>
+                        <option value="gemini-1.5-flash">Gemini 1.5 Flash (Rápido)</option>
+                    </select>
+                </div>
+                
+                <div class="personality-selector">
+                    <label><i class="fas fa-smile"></i> Personalidade</label>
+                    <select id="personalitySelect">
+                        <option value="professional">💼 Profissional</option>
+                        <option value="friendly">😊 Amigável</option>
+                        <option value="creative">🎨 Criativa</option>
+                        <option value="technical">🔧 Técnica</option>
+                        <option value="spiritual">🌟 Espiritual</option>
+                        <option value="funny">😄 Bem-humorada</option>
+                    </select>
+                </div>
+                
+                <div class="language-selector">
+                    <label><i class="fas fa-globe"></i> Idioma</label>
+                    <select id="languageSelect">
+                        <option value="pt-BR">🇧🇷 Português</option>
+                        <option value="en-US">🇺🇸 English</option>
+                        <option value="es-ES">🇪🇸 Español</option>
+                        <option value="fr-FR">🇫🇷 Français</option>
+                    </select>
+                </div>
+                
+                <button class="export-btn" id="exportBtn">
+                    <i class="fas fa-download"></i>
+                    <span>Exportar Conversa</span>
+                </button>
+                
+                <!-- Perfil do Usuário -->
+                <div class="user-profile" id="userProfile">
+                    <div class="user-avatar" id="userAvatar" onclick="toggleProfileModal()">
+                        <span id="avatarInitials">U</span>
+                    </div>
+                    <div class="user-details">
+                        <span class="user-name" id="userName">Usuário</span>
+                        <span class="user-email" id="userEmail">Clique para editar</span>
+                    </div>
+                    <button class="edit-profile-btn" id="editProfileBtn" onclick="toggleProfileModal()">
+                        <i class="fas fa-pen"></i>
+                    </button>
+                </div>
+            </div>
+        </aside>
+        
+        <!-- Main Content -->
+        <main class="chat-main">
+            <header class="chat-header">
+                <div class="header-left">
+                    <button class="menu-toggle" id="menuToggle">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <h1>NEEMIAS-IA</h1>
+                    <span class="badge">PRO</span>
+                </div>
+                
+                <div class="header-right">
+                    <button class="header-btn" id="pinChatBtn" title="Fixar conversa" style="display: none;">
+                        <i class="fas fa-thumbtack"></i>
+                    </button>
+                    <button class="header-btn" id="themeToggle" title="Alternar tema">
+                        <i class="fas fa-moon"></i>
+                    </button>
+                    <button class="header-btn" id="fullscreenBtn" title="Tela cheia">
+                        <i class="fas fa-expand"></i>
+                    </button>
+                    <button class="header-btn" id="settingsBtn" title="Configurações">
+                        <i class="fas fa-cog"></i>
+                    </button>
+                </div>
+            </header>
+            
+            <div class="messages-area" id="messagesArea">
+                <div class="welcome-screen">
+                    <div class="welcome-icon">
+                        <i class="fas fa-crown"></i>
+                    </div>
+                    <h2>NEEMIAS-IA Profissional</h2>
+                    <p class="welcome-subtitle">Assistente com visão, voz e múltiplas personalidades</p>
+                    
+                    <div class="feature-grid">
+                        <div class="feature-card" onclick="document.getElementById('imageInput').click()">
+                            <i class="fas fa-image"></i>
+                            <span>Análise de Imagem</span>
+                        </div>
+                        <div class="feature-card" onclick="startVoiceInput()">
+                            <i class="fas fa-microphone"></i>
+                            <span>Entrada por Voz</span>
+                        </div>
+                        <div class="feature-card">
+                            <i class="fas fa-globe"></i>
+                            <span>Multi-idioma</span>
+                        </div>
+                        <div class="feature-card">
+                            <i class="fas fa-smile"></i>
+                            <span>6 Personalidades</span>
+                        </div>
+                    </div>
+                    
+                    <div class="suggestion-chips">
+                        <button class="chip" data-prompt="Explique o que é inteligência artificial de forma profissional">
+                            <i class="fas fa-robot"></i> O que é IA?
+                        </button>
+                        <button class="chip" data-prompt="Como funciona um modelo de linguagem moderno?">
+                            <i class="fas fa-brain"></i> Como funciona LLM?
+                        </button>
+                        <button class="chip" data-prompt="Quais são as principais tendências tecnológicas para 2026?">
+                            <i class="fas fa-chart-line"></i> Tendências 2026
+                        </button>
+                        <button class="chip" data-prompt="Escreva um artigo profissional sobre o futuro da IA">
+                            <i class="fas fa-pen-fancy"></i> Artigo IA
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="input-area">
+                <div class="image-preview" id="imagePreview" style="display: none;">
+                    <img id="previewImg" src="" alt="Preview">
+                    <div class="preview-info">
+                        <span id="imageFileName"></span>
+                        <button class="remove-preview" id="removePreview">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="suggestions-dropdown" id="suggestionsDropdown" style="display: none;">
+                    <div class="suggestions-header">
+                        <i class="fas fa-lightbulb"></i>
+                        <span>Sugestões</span>
+                    </div>
+                    <div class="suggestions-list" id="suggestionsList"></div>
+                </div>
+                
+                <div class="recording-status" id="recordingStatus" style="display: none;">
+                    <div class="recording-wave">
+                        <span></span><span></span><span></span><span></span><span></span>
+                    </div>
+                    <span>Gravando...</span>
+                    <span class="recording-timer" id="recordingTimer">00:00</span>
+                </div>
+                
+                <div class="input-wrapper">
+                    <div class="input-actions">
+                        <button class="action-btn" id="uploadImageBtn" title="Enviar imagem">
+                            <i class="fas fa-image"></i>
+                        </button>
+                        <button class="action-btn" id="voiceInputBtn" title="Entrada por voz">
+                            <i class="fas fa-microphone"></i>
+                        </button>
+                        <input type="file" id="imageInput" accept="image/*" capture="environment" style="display: none;">
+                    </div>
+                    
+                    <textarea 
+                        id="messageInput" 
+                        placeholder="Digite sua mensagem ou use o microfone..." 
+                        rows="1"
+                        maxlength="8000"
+                    ></textarea>
+                    
+                    <button id="sendBtn" class="send-btn" disabled>
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                    
+                    <button id="stopGenerationBtn" class="stop-btn" style="display: none;">
+                        <i class="fas fa-stop"></i>
+                    </button>
+                </div>
+                
+                <div class="input-footer">
+                    <p class="disclaimer">NEEMIAS-IA • Respostas profissionais e contextualizadas</p>
+                    <span class="char-count" id="charCount">0/8000</span>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <!-- Modal de Configurações -->
+    <div class="settings-modal" id="settingsModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-cog"></i> Configurações</h3>
+                <button class="modal-close" id="closeSettingsModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="setting-group">
+                    <h4>Temperatura (Criatividade)</h4>
+                    <input type="range" id="temperatureSlider" min="0" max="1" step="0.1" value="0.7">
+                    <span id="temperatureValue">0.7</span>
+                </div>
+                
+                <div class="setting-group">
+                    <h4>Tokens Máximos</h4>
+                    <input type="number" id="maxTokensInput" min="100" max="4096" value="2048" step="100">
+                </div>
+                
+                <div class="setting-group">
+                    <h4>
+                        <input type="checkbox" id="streamResponseCheck" checked>
+                        <label>Resposta em streaming (escrita em tempo real)</label>
+                    </h4>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" id="resetSettingsBtn">Restaurar Padrões</button>
+                <button class="btn-primary" id="saveSettingsBtn">Salvar</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal de Perfil -->
+    <div class="profile-modal" id="profileModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-user-circle"></i> Editar Perfil</h3>
+                <button class="modal-close" onclick="toggleProfileModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="profile-avatar-section">
+                    <div class="profile-avatar" id="profileAvatar">
+                        <span id="profileInitials">U</span>
+                    </div>
+                    <button class="change-avatar-btn" onclick="randomizeAvatarColor()">
+                        <i class="fas fa-sync"></i> Mudar cor
+                    </button>
+                </div>
+                
+                <div class="setting-group">
+                    <label>Nome</label>
+                    <input type="text" id="profileNameInput" placeholder="Seu nome" maxlength="30">
+                </div>
+                
+                <div class="setting-group">
+                    <label>Email (opcional)</label>
+                    <input type="email" id="profileEmailInput" placeholder="seu@email.com">
+                </div>
+                
+                <div class="setting-group">
+                    <label>
+                        <input type="checkbox" id="saveProfileCheck" checked>
+                        Lembrar meus dados
+                    </label>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="toggleProfileModal()">Cancelar</button>
+                <button class="btn-primary" onclick="saveProfile()">Salvar</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
